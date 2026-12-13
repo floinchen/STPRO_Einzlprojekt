@@ -16,3 +16,18 @@ Der aktuelle Stand der geplanten und umgesetzten Funktionen wird in [FEATURES.md
 ## Entwicklung
 
 Das Projekt ist in Java umgesetzt. Der Einstiegspunkt befindet sich in `src/Main.java`.
+
+## Ausführen
+
+Voraussetzung ist ein installiertes JDK (Java 8 oder neuer).
+
+**In IntelliJ IDEA:** Den Projektordner öffnen, `src/Main.java` öffnen und `Main` über den grünen Start-Pfeil ausführen. IntelliJ kompiliert dabei automatisch.
+
+**Im Terminal:** Im Projektordner folgende Befehle ausführen:
+
+```
+javac -encoding UTF-8 -d out src/Main.java
+java -cp out Main
+```
+
+Der erste Befehl kompiliert das Spiel in den Ordner `out`, der zweite startet es. Die Option `-encoding UTF-8` sorgt dafür, dass die Umlaute im Quelltext richtig eingelesen werden.
