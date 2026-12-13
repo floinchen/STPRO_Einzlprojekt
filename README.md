@@ -3,11 +3,11 @@ Florentine Loreen
 
 ## Projektstatus
 
-Das Spiel ist ein rundenbasiertes Champion-Kampfspiel in der Konsole. Zu Beginn wird einer von vier Champions gewählt. Anschließend kämpft dieser in drei Runden gegen die jeweils anderen Champions.
+Das Spiel ist ein rundenbasiertes Champion-Kampfspiel in der Konsole. Zu Beginn wird einer von vier Champions gewählt. Anschließend kämpft dieser nacheinander gegen die drei anderen Champions. Verliert er einen Kampf, endet das Spiel sofort. Zum Schluss zeigt ein Ending Screen die gewonnenen Runden und wie oft welcher Angriff verwendet wurde.
 
 ## Überblick
 
-Jeder Champion besitzt drei eigene Fähigkeiten. Der Spieler wählt vor jedem Angriff eine Fähigkeit aus; Gegner wählen ihre Fähigkeiten automatisch. Treffer, Ausweichen, Stärke und Schutz werden zufällig anhand der Championwerte bestimmt. Angriffe treffen häufiger als zuvor: Die Trefferchance basiert auf einer höheren Grundchance, und die Ausweichchance ist deutlich geringer. Die Champions stehen sich als schwarz-weiße Textfiguren in der Konsole gegenüber, darüber jeweils ein Lebensbalken. Angriffe werden mit kleinen Animationen dargestellt; danach erscheint das Angriffsergebnis Zeichen für Zeichen.
+Jeder Champion besitzt drei eigene Fähigkeiten. Der Spieler wählt vor jedem Angriff eine Fähigkeit aus (1 bis 3) oder beendet mit 8 das Spiel; Gegner wählen ihre Fähigkeiten automatisch. Treffer, Ausweichen, Stärke und Schutz werden zufällig anhand der Championwerte bestimmt. Angriffe treffen häufiger als zuvor: Die Trefferchance basiert auf einer höheren Grundchance, und die Ausweichchance ist deutlich geringer. Die Champions stehen sich als schwarz-weiße Textfiguren in der Konsole gegenüber, darüber jeweils ein Lebensbalken. Angriffe werden mit kleinen Animationen dargestellt; danach erscheint das Angriffsergebnis Zeichen für Zeichen.
 
 ## Features
 

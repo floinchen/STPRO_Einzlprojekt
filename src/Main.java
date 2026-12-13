@@ -22,6 +22,8 @@ public class Main {
     private static final int HIT_SHIFT = 2;
     private static final int DODGE_SHIFT = 4;
 
+    private static final int QUIT_OPTION = 8;
+
     private static final int MISSED = 0;
     private static final int DODGED = 1;
     private static final int HIT = 2;
@@ -135,25 +137,47 @@ public class Main {
         Champion player = champions[choice - 1];
         System.out.println("\nDu spielst " + player.name + "!");
 
+        // Der Spieler kämpft nacheinander gegen alle anderen Champions.
+        // Nach einer Niederlage endet das Spiel sofort.
+        int numberOfOpponents = champions.length - 1;
         int wins = 0;
         int round = 1;
-        for (int i = 0; i < champions.length; i++) {
+        Champion lostAgainst = null;
+        for (int i = 0; i < champions.length && lostAgainst == null; i++) {
             if (i != choice - 1) {
                 if (playRound(scanner, player, champions[i], round)) {
                     wins++;
+                } else {
+                    lostAgainst = champions[i];
                 }
                 round++;
             }
         }
 
-        System.out.println("\n=== Spielende ===");
-        System.out.println("Gewonnene Runden: " + wins + " von 3");
-        if (wins == 3) {
+        pause(RESULT_PAUSE_MS);
+        printEndingScreen(player, wins, numberOfOpponents, lostAgainst);
+        scanner.close();
+    }
+
+    private static void printEndingScreen(Champion player, int wins, int numberOfOpponents,
+                                          Champion lostAgainst) {
+        clearScreen();
+        System.out.println("=== Spielende ===");
+        System.out.println();
+        if (lostAgainst == null) {
             System.out.println("Du hast alle Champions besiegt. Glückwunsch!");
         } else {
-            System.out.println("Danke fürs Spielen!");
+            System.out.println(player.name + " wurde von " + lostAgainst.name + " besiegt.");
         }
-        scanner.close();
+        System.out.println("Gewonnene Runden: " + wins + " von " + numberOfOpponents);
+        System.out.println();
+        System.out.println("Verwendete Angriffe:");
+        for (int i = 0; i < player.abilities.length; i++) {
+            Ability ability = player.abilities[i];
+            System.out.println("  " + padRight(ability.name, 20) + ability.timesUsed + "x");
+        }
+        System.out.println();
+        System.out.println("Danke fürs Spielen!");
     }
 
     private static Champion[] createChampions() {
@@ -192,24 +216,29 @@ public class Main {
     private static int readChoice(Scanner scanner, int numberOfChampions) {
         while (true) {
             System.out.print("Deine Wahl (1-" + numberOfChampions + "): ");
-            if (!scanner.hasNextLine()) {
-                System.out.println();
-                System.out.println("Eingabe abgebrochen. Spiel wird beendet.");
-                System.exit(0);
-                return 0;
+            int choice = readNumber(scanner);
+            if (choice >= 1 && choice <= numberOfChampions) {
+                return choice;
             }
+            System.out.println("Das war keine gültige Eingabe. Bitte gib eine Zahl von 1 bis "
+                    + numberOfChampions + " ein.");
+        }
+    }
 
-            String input = scanner.nextLine();
-            try {
-                int choice = Integer.parseInt(input);
-                if (choice >= 1 && choice <= numberOfChampions) {
-                    return choice;
-                }
-            } catch (NumberFormatException exception) {
-                System.out.println("Bitte gib eine Zahl von 1 bis " + numberOfChampions + " ein.");
-                continue;
-            }
-            System.out.println("Bitte gib eine Zahl von 1 bis " + numberOfChampions + " ein.");
+    // Liest eine Zeile und wandelt sie in eine Zahl um.
+    // Ist die Eingabe keine Zahl, wird -1 zurückgegeben, damit der Aufrufer erneut fragen kann.
+    private static int readNumber(Scanner scanner) {
+        if (!scanner.hasNextLine()) {
+            // Die Eingabe wurde geschlossen (z. B. Strg+D / Strg+Z), es kann nicht erneut gefragt werden.
+            System.out.println();
+            System.out.println("Eingabe abgebrochen. Spiel wird beendet.");
+            System.exit(0);
+        }
+        String input = scanner.nextLine().trim();
+        try {
+            return Integer.parseInt(input);
+        } catch (NumberFormatException exception) {
+            return -1;
         }
     }
 
@@ -304,25 +333,23 @@ public class Main {
                 Ability ability = champion.abilities[i];
                 System.out.println((i + 1) + ". " + ability.name + " - " + ability.description);
             }
-            System.out.print("Deine Wahl (1-" + champion.abilities.length + "): ");
-            if (!scanner.hasNextLine()) {
-                System.out.println();
-                System.out.println("Eingabe abgebrochen. Spiel wird beendet.");
-                System.exit(0);
-                return null;
-            }
+            System.out.println();
+            System.out.println(QUIT_OPTION + ". Spiel beenden");
+            System.out.print("Deine Wahl (1-" + champion.abilities.length
+                    + " oder " + QUIT_OPTION + "): ");
 
-            String input = scanner.nextLine();
-            try {
-                int choice = Integer.parseInt(input);
-                if (choice >= 1 && choice <= champion.abilities.length) {
-                    return champion.abilities[choice - 1];
-                }
-            } catch (NumberFormatException exception) {
-                System.out.println("Bitte gib eine gültige Zahl ein.");
-                continue;
+            int choice = readNumber(scanner);
+            if (choice == QUIT_OPTION) {
+                System.out.println("Spiel wird beendet. Bis zum nächsten Mal!");
+                System.exit(0);
             }
-            System.out.println("Bitte wähle eine Zahl von 1 bis " + champion.abilities.length + ".");
+            if (choice >= 1 && choice <= champion.abilities.length) {
+                Ability selected = champion.abilities[choice - 1];
+                selected.timesUsed++;
+                return selected;
+            }
+            System.out.println("Das war keine gültige Eingabe. Bitte gib eine Zahl von 1 bis "
+                    + champion.abilities.length + " oder " + QUIT_OPTION + " ein.");
         }
     }
 
@@ -628,6 +655,7 @@ public class Main {
         private final String description;
         private final int accuracyBonus;
         private final int damageBonus;
+        private int timesUsed;
 
         private Ability(String name, String description, int accuracyBonus, int damageBonus) {
             this.name = name;
