@@ -3,6 +3,118 @@ import java.util.Scanner;
 public class Main {
     private static final int TYPEWRITER_DELAY_MS = 65;
     private static final int RESULT_PAUSE_MS = 1000;
+    private static final int ATTACK_POSE_MS = 400;
+    private static final int PROJECTILE_STEP_MS = 80;
+    private static final int PROJECTILE_STEPS = 8;
+    private static final int OUTCOME_PAUSE_MS = 500;
+
+    private static final int ARENA_WIDTH = 72;
+    private static final int FIGURE_WIDTH = 18;
+    private static final int FIGURE_HEIGHT = 9;
+    private static final int LABEL_ROW = 0;
+    private static final int FIGURE_TOP_ROW = 1;
+    private static final int PROJECTILE_ROW = 5;
+    private static final int ARENA_HEIGHT = FIGURE_TOP_ROW + FIGURE_HEIGHT;
+    private static final int LEFT_FIGURE_COLUMN = 4;
+    private static final int RIGHT_FIGURE_COLUMN = ARENA_WIDTH - LEFT_FIGURE_COLUMN - FIGURE_WIDTH;
+    private static final int RIGHT_BLOCK_COLUMN = 42;
+    private static final int HEALTH_BAR_LENGTH = 20;
+    private static final int HIT_SHIFT = 2;
+    private static final int DODGE_SHIFT = 4;
+
+    private static final int MISSED = 0;
+    private static final int DODGED = 1;
+    private static final int HIT = 2;
+
+    // Alle Figuren schauen nach rechts. Für die rechte Seite werden sie gespiegelt.
+    private static final String[] MAGE_IDLE = {
+            "      /\\",
+            "     /  \\",
+            "    /____\\",
+            "     (o o)   *",
+            "    __|=|__  |",
+            "   /  |  |  \\|",
+            "      |  |   |",
+            "     /    \\  |",
+            "    /______\\ |"
+    };
+    private static final String[] MAGE_ATTACK = {
+            "      /\\",
+            "     /  \\",
+            "    /____\\",
+            "     (o o)  \\ /",
+            "    __|=|___-*-",
+            "   /  |  |  / \\",
+            "      |  |",
+            "     /    \\",
+            "    /______\\"
+    };
+    private static final String[] FIGHTER_IDLE = {
+            "     ____",
+            "    [o  o]",
+            "    [_==_]  __",
+            "   __|  |__|  |",
+            "  |  |  |  |  |",
+            "  |  |__|  |__|",
+            "     |  |",
+            "     |  |",
+            "    _|  |_"
+    };
+    private static final String[] FIGHTER_ATTACK = {
+            "     ____",
+            "    [>  <]",
+            "    [_==_]    __",
+            "   __|  |____|  |",
+            "  |  |  |    |  |",
+            "  |  |__|    |__|",
+            "     /  \\",
+            "    /    \\",
+            "  _/      \\_"
+    };
+    private static final String[] ASSASSIN_IDLE = {
+            "      ___",
+            "     (- -)",
+            "     _\\_/_",
+            "    / | | \\",
+            "   /  | |  \\",
+            "      | |   \\",
+            "     /   \\   \\",
+            "    /     \\",
+            "   _/     \\_"
+    };
+    private static final String[] ASSASSIN_ATTACK = {
+            "      ___",
+            "     (> <)",
+            "     _\\_/______",
+            "    / | |     /",
+            "   /  | |",
+            "      | |",
+            "     /   \\",
+            "    /     \\",
+            "  _/       \\_"
+    };
+    private static final String[] ARCHER_IDLE = {
+            "      ___",
+            "     (o o)",
+            "      \\_/   )",
+            "    __| |__ |\\",
+            "   /  | |  \\| \\",
+            "      | |   | /",
+            "     /   \\  |/",
+            "    /     \\ )",
+            "   _/     \\_"
+    };
+    private static final String[] ARCHER_ATTACK = {
+            "      ___",
+            "     (o -)",
+            "      \\_/    )",
+            "    __| |___/|",
+            "   /  | |---->",
+            "      | |   \\|",
+            "     /   \\   )",
+            "    /     \\",
+            "   _/     \\_"
+    };
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
@@ -46,25 +158,29 @@ public class Main {
 
     private static Champion[] createChampions() {
         Champion[] champions = new Champion[4];
-        champions[0] = new Champion("Seratine", "Magierin", 5, 7, 5, 7,
+        champions[0] = new Champion("Seraphine", "Magierin", 5, 7, 5, 7,
+                MAGE_IDLE, MAGE_ATTACK, "~*",
                 new Ability[]{
                         new Ability("Arkane Kugel", "Zuverlässiger Zauber", 10, 0),
                         new Ability("Feuerstoß", "Starker Zauber", -5, 6),
                         new Ability("Magischer Strahl", "Ausgewogener Zauber", 0, 3)
                 });
-        champions[1] = new Champion("Volichair", "Kämpfer", 5, 8, 7, 4,
+        champions[1] = new Champion("Volibear", "Kämpfer", 5, 8, 7, 4,
+                FIGHTER_IDLE, FIGHTER_ATTACK, ")))",
                 new Ability[]{
                         new Ability("Schneller Hieb", "Zuverlässiger Angriff", 10, 0),
                         new Ability("Wuchtiger Schlag", "Starker Angriff", -5, 6),
                         new Ability("Schildstoß", "Ausgewogener Angriff", 0, 3)
                 });
-        champions[2] = new Champion("Master Chi", "Assassin", 9, 6, 4, 5,
+        champions[2] = new Champion("Master Yi", "Assassin", 9, 6, 4, 5,
+                ASSASSIN_IDLE, ASSASSIN_ATTACK, "=>",
                 new Ability[]{
                         new Ability("Schattenstich", "Zuverlässiger Angriff", 10, 0),
                         new Ability("Tödlicher Schnitt", "Starker Angriff", -5, 6),
                         new Ability("Wirbelklinge", "Ausgewogener Angriff", 0, 3)
                 });
-        champions[3] = new Champion("Hashe", "Schützin", 6, 5, 5, 8,
+        champions[3] = new Champion("Ashe", "Schützin", 6, 5, 5, 8,
+                ARCHER_IDLE, ARCHER_ATTACK, "-->",
                 new Ability[]{
                         new Ability("Schnellschuss", "Zuverlässiger Angriff", 10, 0),
                         new Ability("Durchschuss", "Starker Angriff", -5, 6),
@@ -76,6 +192,13 @@ public class Main {
     private static int readChoice(Scanner scanner, int numberOfChampions) {
         while (true) {
             System.out.print("Deine Wahl (1-" + numberOfChampions + "): ");
+            if (!scanner.hasNextLine()) {
+                System.out.println();
+                System.out.println("Eingabe abgebrochen. Spiel wird beendet.");
+                System.exit(0);
+                return 0;
+            }
+
             String input = scanner.nextLine();
             try {
                 int choice = Integer.parseInt(input);
@@ -95,23 +218,26 @@ public class Main {
         opponent.health = opponent.maximumHealth;
 
         while (player.health > 0 && opponent.health > 0) {
-            clearScreen();
-            printRoundHeader(round, player, opponent);
-            printHealth(player, opponent);
+            printScene(round, player, opponent, player.health, opponent.health,
+                    buildArena(player.idleFigure, 0, "", opponent.idleFigure, 0, ""));
             Ability selectedAbility = readAbilityChoice(scanner, player);
-            showAttackResult(round, player, opponent,
-                    performAttack(player, opponent, selectedAbility));
+            animateAttack(round, player, opponent, true, selectedAbility);
 
             if (opponent.health > 0) {
                 Ability opponentAbility = opponent.abilities[randomIndex(opponent.abilities.length)];
-                showAttackResult(round, player, opponent,
-                        performAttack(opponent, player, opponentAbility));
+                animateAttack(round, player, opponent, false, opponentAbility);
             }
         }
 
-        clearScreen();
-        printRoundHeader(round, player, opponent);
-        printHealth(player, opponent);
+        String playerLabel = "";
+        String opponentLabel = "";
+        if (player.health > 0) {
+            opponentLabel = "K.O.";
+        } else {
+            playerLabel = "K.O.";
+        }
+        printScene(round, player, opponent, player.health, opponent.health,
+                buildArena(player.idleFigure, 0, playerLabel, opponent.idleFigure, 0, opponentLabel));
         if (player.health > 0) {
             typeText(player.name + " gewinnt die Runde!");
             System.out.println();
@@ -123,7 +249,7 @@ public class Main {
         return false;
     }
 
-    private static String performAttack(Champion attacker, Champion defender, Ability ability) {
+    private static AttackResult performAttack(Champion attacker, Champion defender, Ability ability) {
         String result = attacker.name + " verwendet " + ability.name + ". ";
         int hitChance = 70 + attacker.accuracy * 3 + ability.accuracyBonus;
         if (hitChance < 5) {
@@ -133,12 +259,12 @@ public class Main {
             hitChance = 95;
         }
         if (!random(hitChance)) {
-            return result + attacker.name + " verfehlt den Angriff.";
+            return new AttackResult(result + attacker.name + " verfehlt den Angriff.", MISSED, 0);
         }
 
         int dodgeChance = 5 + defender.speed;
         if (random(dodgeChance)) {
-            return result + defender.name + " weicht dem Angriff aus.";
+            return new AttackResult(result + defender.name + " weicht dem Angriff aus.", DODGED, 0);
         }
 
         int damage = 4 + attacker.strength + ability.damageBonus;
@@ -159,7 +285,8 @@ public class Main {
         if (defender.health < 0) {
             defender.health = 0;
         }
-        return result + attacker.name + " trifft und verursacht " + damage + " Schaden.";
+        return new AttackResult(result + attacker.name + " trifft und verursacht " + damage + " Schaden.",
+                HIT, damage);
     }
 
     private static boolean random(int probability) {
@@ -178,6 +305,13 @@ public class Main {
                 System.out.println((i + 1) + ". " + ability.name + " - " + ability.description);
             }
             System.out.print("Deine Wahl (1-" + champion.abilities.length + "): ");
+            if (!scanner.hasNextLine()) {
+                System.out.println();
+                System.out.println("Eingabe abgebrochen. Spiel wird beendet.");
+                System.exit(0);
+                return null;
+            }
+
             String input = scanner.nextLine();
             try {
                 int choice = Integer.parseInt(input);
@@ -192,14 +326,204 @@ public class Main {
         }
     }
 
-    private static void showAttackResult(int round, Champion player, Champion opponent, String result) {
-        clearScreen();
-        printRoundHeader(round, player, opponent);
-        printHealth(player, opponent);
+    // Zeigt einen Angriff in drei Schritten: Angriffshaltung, fliegendes Geschoss, Ergebnis.
+    private static void animateAttack(int round, Champion player, Champion opponent,
+                                      boolean playerAttacks, Ability ability) {
+        Champion attacker = opponent;
+        Champion defender = player;
+        if (playerAttacks) {
+            attacker = player;
+            defender = opponent;
+        }
+        int playerHealthBefore = player.health;
+        int opponentHealthBefore = opponent.health;
+        AttackResult result = performAttack(attacker, defender, ability);
+
+        String[] playerPose = player.idleFigure;
+        String[] opponentPose = opponent.attackFigure;
+        String playerLabel = "";
+        String opponentLabel = ability.name;
+        if (playerAttacks) {
+            playerPose = player.attackFigure;
+            opponentPose = opponent.idleFigure;
+            playerLabel = ability.name;
+            opponentLabel = "";
+        }
+
+        printScene(round, player, opponent, playerHealthBefore, opponentHealthBefore,
+                buildArena(playerPose, 0, playerLabel, opponentPose, 0, opponentLabel));
+        pause(ATTACK_POSE_MS);
+
+        String projectile = attacker.projectile;
+        int startColumn = LEFT_FIGURE_COLUMN + FIGURE_WIDTH;
+        int endColumn = RIGHT_FIGURE_COLUMN - projectile.length();
+        if (!playerAttacks) {
+            projectile = mirrorText(projectile);
+            startColumn = RIGHT_FIGURE_COLUMN - projectile.length();
+            endColumn = LEFT_FIGURE_COLUMN + FIGURE_WIDTH;
+        }
+        for (int step = 0; step <= PROJECTILE_STEPS; step++) {
+            char[][] arena = buildArena(playerPose, 0, playerLabel, opponentPose, 0, opponentLabel);
+            int column = startColumn + (endColumn - startColumn) * step / PROJECTILE_STEPS;
+            placeText(arena, PROJECTILE_ROW, column, projectile);
+            printScene(round, player, opponent, playerHealthBefore, opponentHealthBefore, arena);
+            pause(PROJECTILE_STEP_MS);
+        }
+
+        // Der Verteidiger wird bei einem Treffer zurückgestoßen und springt beim Ausweichen weiter weg.
+        int shift = 0;
+        String outcomeLabel = "Verfehlt!";
+        if (result.outcome == HIT) {
+            shift = HIT_SHIFT;
+            outcomeLabel = "-" + result.damage;
+        } else if (result.outcome == DODGED) {
+            shift = DODGE_SHIFT;
+            outcomeLabel = "Ausgewichen!";
+        }
+        char[][] arena;
+        if (playerAttacks) {
+            arena = buildArena(player.idleFigure, 0, "", opponent.idleFigure, shift, outcomeLabel);
+        } else {
+            arena = buildArena(player.idleFigure, -shift, outcomeLabel, opponent.idleFigure, 0, "");
+        }
+        printScene(round, player, opponent, player.health, opponent.health, arena);
+        pause(OUTCOME_PAUSE_MS);
         System.out.println();
-        typeText(result);
+        typeText(result.text);
         System.out.println();
         pauseAfterAttack();
+    }
+
+    private static char[][] buildArena(String[] playerFigure, int playerShift, String playerLabel,
+                                       String[] opponentFigure, int opponentShift, String opponentLabel) {
+        char[][] arena = new char[ARENA_HEIGHT][ARENA_WIDTH];
+        for (int row = 0; row < ARENA_HEIGHT; row++) {
+            for (int column = 0; column < ARENA_WIDTH; column++) {
+                arena[row][column] = ' ';
+            }
+        }
+        placeFigure(arena, playerFigure, LEFT_FIGURE_COLUMN + playerShift, false);
+        placeFigure(arena, opponentFigure, RIGHT_FIGURE_COLUMN + opponentShift, true);
+        placeLabel(arena, playerLabel, LEFT_FIGURE_COLUMN + playerShift);
+        placeLabel(arena, opponentLabel, RIGHT_FIGURE_COLUMN + opponentShift);
+        return arena;
+    }
+
+    private static void placeFigure(char[][] arena, String[] figure, int column, boolean mirrored) {
+        for (int row = 0; row < figure.length; row++) {
+            String line = figure[row];
+            for (int i = 0; i < line.length(); i++) {
+                char symbol = line.charAt(i);
+                if (symbol == ' ') {
+                    continue;
+                }
+                int targetColumn = column + i;
+                if (mirrored) {
+                    symbol = mirrorChar(symbol);
+                    targetColumn = column + FIGURE_WIDTH - 1 - i;
+                }
+                placeChar(arena, FIGURE_TOP_ROW + row, targetColumn, symbol);
+            }
+        }
+    }
+
+    private static void placeLabel(char[][] arena, String label, int figureColumn) {
+        int column = figureColumn + (FIGURE_WIDTH - label.length()) / 2;
+        if (column < 0) {
+            column = 0;
+        }
+        if (column + label.length() > ARENA_WIDTH) {
+            column = ARENA_WIDTH - label.length();
+        }
+        placeText(arena, LABEL_ROW, column, label);
+    }
+
+    private static void placeText(char[][] arena, int row, int column, String text) {
+        for (int i = 0; i < text.length(); i++) {
+            placeChar(arena, row, column + i, text.charAt(i));
+        }
+    }
+
+    private static void placeChar(char[][] arena, int row, int column, char symbol) {
+        if (row >= 0 && row < ARENA_HEIGHT && column >= 0 && column < ARENA_WIDTH) {
+            arena[row][column] = symbol;
+        }
+    }
+
+    private static String mirrorText(String text) {
+        String mirrored = "";
+        for (int i = text.length() - 1; i >= 0; i--) {
+            mirrored += mirrorChar(text.charAt(i));
+        }
+        return mirrored;
+    }
+
+    private static char mirrorChar(char symbol) {
+        switch (symbol) {
+            case '/': return '\\';
+            case '\\': return '/';
+            case '(': return ')';
+            case ')': return '(';
+            case '[': return ']';
+            case ']': return '[';
+            case '<': return '>';
+            case '>': return '<';
+            default: return symbol;
+        }
+    }
+
+    private static void printScene(int round, Champion player, Champion opponent,
+                                   int playerHealth, int opponentHealth, char[][] arena) {
+        clearScreen();
+        printRoundHeader(round, player, opponent);
+        printHealth(player, opponent, playerHealth, opponentHealth);
+        System.out.println();
+        for (int row = 0; row < ARENA_HEIGHT; row++) {
+            System.out.println(trimRight(new String(arena[row])));
+        }
+        System.out.println(repeatChar('=', ARENA_WIDTH));
+    }
+
+    private static String trimRight(String text) {
+        int end = text.length();
+        while (end > 0 && text.charAt(end - 1) == ' ') {
+            end--;
+        }
+        return text.substring(0, end);
+    }
+
+    private static String repeatChar(char symbol, int count) {
+        String text = "";
+        for (int i = 0; i < count; i++) {
+            text += symbol;
+        }
+        return text;
+    }
+
+    private static String padRight(String text, int width) {
+        String padded = text;
+        while (padded.length() < width) {
+            padded += " ";
+        }
+        return padded;
+    }
+
+    private static String healthBar(int health, int maximumHealth) {
+        int filled = health * HEALTH_BAR_LENGTH / maximumHealth;
+        if (health > 0 && filled == 0) {
+            filled = 1;
+        }
+        return "[" + repeatChar('█', filled)
+                + repeatChar('░', HEALTH_BAR_LENGTH - filled) + "] "
+                + health + "/" + maximumHealth;
+    }
+
+    private static void pause(int milliseconds) {
+        try {
+            Thread.sleep(milliseconds);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     private static void printRoundHeader(int round, Champion player, Champion opponent) {
@@ -209,7 +533,20 @@ public class Main {
     }
 
     private static void clearScreen() {
-        System.out.print("\033[H\033[2J");
+        try {
+            String osName = System.getProperty("os.name").toLowerCase();
+            if (osName.contains("windows") && System.console() != null) {
+                System.out.print("\u001B[H\u001B[2J\u001B[3J");
+                System.out.flush();
+                return;
+            }
+        } catch (Exception exception) {
+            // Fortfahren mit dem Fallback, falls das Terminal keine ANSI-Ausgaben unterstützt.
+        }
+
+        for (int i = 0; i < 30; i++) {
+            System.out.println();
+        }
         System.out.flush();
     }
 
@@ -234,10 +571,12 @@ public class Main {
         }
     }
 
-    private static void printHealth(Champion player, Champion opponent) {
-        System.out.println("Leben - " + player.name + ": " + player.health + "/"
-                + player.maximumHealth + " | " + opponent.name + ": " + opponent.health
-                + "/" + opponent.maximumHealth);
+    private static void printHealth(Champion player, Champion opponent,
+                                    int playerHealth, int opponentHealth) {
+        System.out.println(padRight(player.name + " (" + player.role + ")", RIGHT_BLOCK_COLUMN)
+                + opponent.name + " (" + opponent.role + ")");
+        System.out.println(padRight(healthBar(playerHealth, player.maximumHealth), RIGHT_BLOCK_COLUMN)
+                + healthBar(opponentHealth, opponent.maximumHealth));
     }
 
     private static class Champion {
@@ -248,11 +587,15 @@ public class Main {
         private final int protection;
         private final int accuracy;
         private final int maximumHealth;
+        private final String[] idleFigure;
+        private final String[] attackFigure;
+        private final String projectile;
         private final Ability[] abilities;
         private int health;
 
         private Champion(String name, String role, int speed, int strength,
-                         int protection, int accuracy, Ability[] abilities) {
+                         int protection, int accuracy, String[] idleFigure,
+                         String[] attackFigure, String projectile, Ability[] abilities) {
             this.name = name;
             this.role = role;
             this.speed = speed;
@@ -260,8 +603,23 @@ public class Main {
             this.protection = protection;
             this.accuracy = accuracy;
             this.maximumHealth = 70 + protection * 10;
+            this.idleFigure = idleFigure;
+            this.attackFigure = attackFigure;
+            this.projectile = projectile;
             this.abilities = abilities;
             this.health = maximumHealth;
+        }
+    }
+
+    private static class AttackResult {
+        private final String text;
+        private final int outcome;
+        private final int damage;
+
+        private AttackResult(String text, int outcome, int damage) {
+            this.text = text;
+            this.outcome = outcome;
+            this.damage = damage;
         }
     }
 
@@ -279,3 +637,4 @@ public class Main {
         }
     }
 }
+
